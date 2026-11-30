@@ -504,4 +504,25 @@ describe('Mentions', () => {
       ).toBeTruthy();
     });
   });
+
+  describe('readOnly', () => {
+    it('should not open mention dropdown or trigger search when readOnly', () => {
+      const onSearch = jest.fn();
+      const { container } = render(
+        <Mentions
+          readOnly
+          defaultValue="@al"
+          options={[{ value: 'alice', label: 'Alice' }]}
+          onSearch={onSearch}
+        />,
+      );
+
+      const textarea = container.querySelector('textarea')!;
+      textarea.selectionStart = 3;
+      fireEvent.keyUp(textarea, { key: 'ArrowRight', which: 39 });
+
+      expect(container.querySelector('.rc-mentions-measure')).toBeFalsy();
+      expect(onSearch).not.toHaveBeenCalled();
+    });
+  });
 });

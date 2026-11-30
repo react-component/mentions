@@ -65,4 +65,16 @@ describe('should support allowClear', () => {
     );
     expect(onClear).toHaveBeenCalled();
   });
+
+  it('should hide clear icon when readOnly', () => {
+    const { container } = render(
+      <Mentions allowClear readOnly defaultValue="test" />,
+    );
+    expect(
+      container.querySelector('.rc-mentions-clear-icon-hidden'),
+    ).toBeTruthy();
+    expect(
+      container.querySelector('.rc-mentions-affix-wrapper-readonly'),
+    ).toBeTruthy();
+  });
 });
