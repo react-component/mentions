@@ -347,6 +347,15 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
       onSelectionEffect(callback);
     };
 
+    // A read-only field cannot pick an option: close a dropdown that is already open
+    useEffect(() => {
+      if (readOnly) {
+        setMeasuring(false);
+        setMeasureLocation(0);
+        setMeasureText('');
+      }
+    }, [readOnly]);
+
     // ============================== Change ==============================
     const triggerChange = (nextValue: string) => {
       setMergedValue(nextValue);

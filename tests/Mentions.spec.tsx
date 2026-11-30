@@ -524,5 +524,16 @@ describe('Mentions', () => {
       expect(container.querySelector('.rc-mentions-measure')).toBeFalsy();
       expect(onSearch).not.toHaveBeenCalled();
     });
+
+    it('should close an open dropdown when it becomes readOnly', () => {
+      const options = [{ value: 'alice', label: 'Alice' }];
+      const { container, rerender } = render(<Mentions options={options} />);
+
+      simulateInput(container, '@');
+      expectMeasuring(container);
+
+      rerender(<Mentions options={options} readOnly />);
+      expectMeasuring(container, false);
+    });
   });
 });
