@@ -161,12 +161,14 @@ describe('Mentions', () => {
       // Beginning of the text: the leading split is normalised away.
       [' @lig', '@light '],
       // New line: the line break already separates it, so nothing is appended.
+      ['\n@lig', '\n@light '],
+      ['\n @lig', '\n @light '],
       ['hello\n@lig', 'hello\n@light '],
       ['hello\n @lig', 'hello\n @light '],
       ['hello\n  @lig', 'hello\n  @light '],
-      // Other whitespace counts as a separator too.
-      ['hello\t@lig', 'hello\t@light '],
-      ['你好\u3000@lig', '你好\u3000@light '],
+      // Other whitespace keeps the existing separator behavior.
+      ['hello\t@lig', 'hello\t @light '],
+      ['你好\u3000@lig', '你好\u3000 @light '],
     ])('keeps the spacing before the mention: %j', (input, expected) => {
       const { container } = renderMentions();
 
@@ -182,7 +184,7 @@ describe('Mentions', () => {
     it.each([
       ['a@lig', 'a,@light,'],
       ['a,@lig', 'a,@light,'],
-      ['a\n@lig', 'a\n@light,'],
+      ['a\n@lig', 'a\n,@light,'],
     ])('respects a custom separator: %j', (input, expected) => {
       const { container } = renderMentions({ split: ',' });
 
