@@ -47,7 +47,7 @@ describe('Full Process', () => {
 
     simulateInput(container, '@a');
     expectMatchOptions(['Bamboo', 'Cat']);
-    expect(onSearch).toBeCalledWith('a', '@');
+    expect(onSearch).toHaveBeenCalledWith('a', '@');
 
     fireEvent.keyDown(container.querySelector('textarea'), {
       keyCode: KeyCode.DOWN,
@@ -58,8 +58,8 @@ describe('Full Process', () => {
       which: KeyCode.ENTER,
     });
 
-    expect(onChange).toBeCalledWith('@cat ');
-    expect(onSelect).toBeCalledWith(
+    expect(onChange).toHaveBeenCalledWith('@cat ');
+    expect(onSelect).toHaveBeenCalledWith(
       expect.objectContaining({ value: 'cat' }),
       '@',
     );
@@ -85,7 +85,7 @@ describe('Full Process', () => {
       which: KeyCode.ENTER,
     });
 
-    expect(onChange).toBeCalledWith('1 @bamboo 2');
+    expect(onChange).toHaveBeenCalledWith('1 @bamboo 2');
   });
 
   it('azerty Keyboards ', () => {
@@ -105,7 +105,7 @@ describe('Full Process', () => {
       which: KeyCode.ENTER,
     });
 
-    expect(onChange).toBeCalledWith('@bamboo ');
+    expect(onChange).toHaveBeenCalledWith('@bamboo ');
   });
 
   it('reuse typed text', () => {
@@ -126,7 +126,7 @@ describe('Full Process', () => {
       which: KeyCode.ENTER,
     });
 
-    expect(onChange).toBeCalledWith('1 @bamboo 2');
+    expect(onChange).toHaveBeenCalledWith('1 @bamboo 2');
   });
 
   it('stop measure if match split', () => {
@@ -225,6 +225,6 @@ describe('Full Process', () => {
       which: KeyCode.ENTER,
     });
 
-    expect(onChange).toBeCalledWith('@bamboo ');
+    expect(onChange).toHaveBeenCalledWith('@bamboo ');
   });
 });
