@@ -130,6 +130,7 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
       allowClear,
       hasWrapper,
       silent,
+      readOnly,
 
       // Events
       validateSearch = defaultValidateSearch,
@@ -346,6 +347,15 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
       onSelectionEffect(callback);
     };
 
+    // A read-only field cannot pick an option: close a dropdown that is already open
+    useEffect(() => {
+      if (readOnly) {
+        setMeasuring(false);
+        setMeasureLocation(0);
+        setMeasureText('');
+      }
+    }, [readOnly]);
+
     // ============================== Change ==============================
     const triggerChange = (nextValue: string) => {
       setMergedValue(nextValue);
@@ -359,7 +369,7 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
     };
 
     const selectOption = (option?: OptionProps) => {
-      if (!option || option.disabled) {
+      if (!option || option.disabled || readOnly) {
         return;
       }
       const { value: mentionValue = '' } = option;
@@ -464,6 +474,10 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
 
       // If the client implements an onKeyUp handler, call it
       onKeyUp?.(event);
+
+      if (readOnly) {
+        return;
+      }
 
       // Skip if match the white key list
       if (
@@ -583,6 +597,7 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
           styles={mergedStyles}
           ref={textareaRef}
           value={mergedValue}
+          readOnly={readOnly}
           {...restProps}
           rows={rows}
           onChange={onInternalChange}
@@ -659,6 +674,7 @@ const Mentions = forwardRef<MentionsRef, MentionsProps>(
       styles,
       className,
       disabled,
+      readOnly,
       onClear,
       ...rest
     },
@@ -708,6 +724,7 @@ const Mentions = forwardRef<MentionsRef, MentionsProps>(
         })}
         classNames={mentionsClassNames}
         disabled={disabled}
+        readOnly={readOnly}
         ref={holderRef}
         onClear={onClear}
       >
@@ -720,6 +737,7 @@ const Mentions = forwardRef<MentionsRef, MentionsProps>(
           ref={mentionRef}
           onChange={triggerChange}
           disabled={disabled}
+          readOnly={readOnly}
           hasWrapper={hasSuffix}
           {...rest}
         />
