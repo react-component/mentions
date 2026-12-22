@@ -485,8 +485,14 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
           lastIndex > mergedMeasureLocation + 1
         ) {
           const query = selectionStartText.slice(mergedMeasureLocation + 1);
+          // Pasting can skip the keyup that would switch to another prefix.
+          const localPart = selectionStartText.slice(
+            mergedMeasureLocation + 1,
+            lastIndex,
+          );
           if (
-            /^[^@\s]+@[^@\s]*$/.test(query) &&
+            !/\s/.test(query) &&
+            !mergedPrefix.some(prefix => localPart.includes(prefix)) &&
             defaultValidateSearch(query, split)
           ) {
             measureIndex = mergedMeasureLocation;

@@ -145,6 +145,48 @@ describe('Full Process', () => {
     expect(onSearch).toHaveBeenLastCalledWith('cat', prefix);
   });
 
+  it.each(['#', '::'])(
+    'respects a pasted %s prefix before the last @',
+    otherPrefix => {
+      const onSearch = jest.fn();
+      const { container } = createMentions({
+        prefix: ['@', otherPrefix],
+        onSearch,
+      });
+      simulateInput(container, '@a');
+      simulateInput(container, `@a${otherPrefix}b@cat`);
+      expect(onSearch).toHaveBeenLastCalledWith('cat', '@');
+      expectMatchOptions(['Cat']);
+    },
+  );
+
+  it('preserves text before the last pasted mention with remote options', () => {
+    const onChange = jest.fn();
+    const { container } = render(
+      <Mentions
+        prefix={['@', '#']}
+        filterOption={false}
+        options={[{ value: 'cat', label: 'Cat' }]}
+        onChange={onChange}
+      />,
+    );
+    simulateInput(container, '@a');
+    simulateInput(container, '@a#b@cat');
+    simulateInput(container, '', {
+      which: KeyCode.ENTER,
+      keyCode: KeyCode.ENTER,
+    });
+    expect(onChange).toHaveBeenLastCalledWith('@a#b @cat ');
+  });
+
+  it('keeps an unconfigured # in the email query', () => {
+    const onSearch = jest.fn();
+    const { container } = createMentions({ onSearch });
+    simulateInput(container, '@a');
+    simulateInput(container, '@a#b@cat');
+    expect(onSearch).toHaveBeenLastCalledWith('a#b@cat', '@');
+  });
+
   it('insert into half way', () => {
     const onChange = jest.fn();
     const { container } = createMentions({ onChange });
