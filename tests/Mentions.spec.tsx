@@ -160,6 +160,34 @@ describe('Mentions', () => {
       expect(container.querySelector('textarea').value).toBe('@lig');
     });
 
+    it.each([KeyCode.UP, KeyCode.DOWN, KeyCode.ESC, KeyCode.ENTER])(
+      'leaves key %i to the input method during composition',
+      which => {
+        const onSelect = jest.fn();
+        const onKeyDown = jest.fn();
+        const { container } = renderMentions({ onSelect, onKeyDown });
+        simulateInput(container, '@');
+        const input = container.querySelector('textarea');
+        onKeyDown.mockClear();
+
+        const allowed = fireEvent.keyDown(input, {
+          which,
+          keyCode: which,
+          isComposing: true,
+        });
+        expect(onKeyDown).toHaveBeenCalledTimes(1);
+        expect(allowed).toBe(true);
+        expectMeasuring(container);
+        expect(onSelect).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(input, {
+          which: KeyCode.ENTER,
+          keyCode: KeyCode.ENTER,
+        });
+        expect(input.value).toBe('@bamboo ');
+      },
+    );
+
     it('should skip disabled option on Enter', () => {
       const { container } = renderMentions({
         options: [

@@ -388,8 +388,8 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
 
       onKeyDown?.(event);
 
-      // Skip if not measuring
-      if (!mergedMeasuring) {
+      // Let the input method handle candidate navigation and confirmation.
+      if (!mergedMeasuring || event.nativeEvent.isComposing) {
         return;
       }
 
