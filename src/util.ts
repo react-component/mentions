@@ -78,16 +78,17 @@ export function replaceWithMeasure(text: string, measureConfig: MeasureConfig) {
   const { measureLocation, prefix, targetText, selectionStart, split } =
     measureConfig;
 
-  // Before text will append one space if have other text
   let beforeMeasureText = text.slice(0, measureLocation);
-  if (beforeMeasureText[beforeMeasureText.length - split.length] === split) {
-    beforeMeasureText = beforeMeasureText.slice(
-      0,
-      beforeMeasureText.length - split.length,
-    );
-  }
-  if (beforeMeasureText) {
-    beforeMeasureText = `${beforeMeasureText}${split}`;
+  if (beforeMeasureText === split) {
+    beforeMeasureText = '';
+  } else if (beforeMeasureText) {
+    const hasTrailingSeparator =
+      beforeMeasureText.endsWith(split) ||
+      (split === ' ' && /[\r\n]$/.test(beforeMeasureText));
+
+    if (!hasTrailingSeparator) {
+      beforeMeasureText = `${beforeMeasureText}${split}`;
+    }
   }
 
   // Cut duplicate string with current targetText
