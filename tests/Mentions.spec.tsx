@@ -504,4 +504,36 @@ describe('Mentions', () => {
       ).toBeTruthy();
     });
   });
+
+  describe('readOnly', () => {
+    it('should not open mention dropdown or trigger search when readOnly', () => {
+      const onSearch = jest.fn();
+      const { container } = render(
+        <Mentions
+          readOnly
+          defaultValue="@al"
+          options={[{ value: 'alice', label: 'Alice' }]}
+          onSearch={onSearch}
+        />,
+      );
+
+      const textarea = container.querySelector('textarea')!;
+      textarea.selectionStart = 3;
+      fireEvent.keyUp(textarea, { key: 'ArrowRight', which: 39 });
+
+      expect(container.querySelector('.rc-mentions-measure')).toBeFalsy();
+      expect(onSearch).not.toHaveBeenCalled();
+    });
+
+    it('should close an open dropdown when it becomes readOnly', () => {
+      const options = [{ value: 'alice', label: 'Alice' }];
+      const { container, rerender } = render(<Mentions options={options} />);
+
+      simulateInput(container, '@');
+      expectMeasuring(container);
+
+      rerender(<Mentions options={options} readOnly />);
+      expectMeasuring(container, false);
+    });
+  });
 });
