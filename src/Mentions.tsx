@@ -509,6 +509,10 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
           // adding AltGraph also fort azert keyboard
           if (
             key === nextMeasurePrefix ||
+            // Some mobile keyboards report only the text, not the prefix key.
+            (key === 'Unidentified' &&
+              !event.nativeEvent.isComposing &&
+              nextMeasureText === '') ||
             key === 'Shift' ||
             which === KeyCode.ALT ||
             key === 'AltGraph' ||
