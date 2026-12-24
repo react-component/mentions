@@ -28,6 +28,30 @@ describe('Full Process', () => {
     );
   }
 
+  it.each(['@', '#'])(
+    'opens on an unidentified key after typing %s',
+    prefix => {
+      const onSearch = jest.fn();
+      const { container } = createMentions({ prefix, onSearch });
+      const input = container.querySelector('textarea');
+      const text = `hello ${prefix}`;
+      const key = { key: 'Unidentified', keyCode: 229, which: 229 };
+
+      fireEvent.keyDown(input, key);
+      fireEvent.change(input, {
+        target: { value: text, selectionStart: text.length },
+      });
+      fireEvent.keyUp(input, { ...key, isComposing: true });
+      expectMeasuring(container, false);
+
+      onSearch.mockClear();
+      fireEvent.keyUp(input, key);
+      expectMatchOptions(['Bamboo', 'Light', 'Cat']);
+      expect(onSearch).toHaveBeenCalledTimes(1);
+      expect(onSearch).toHaveBeenCalledWith('', prefix);
+    },
+  );
+
   it('Keyboard selection', () => {
     const onChange = jest.fn();
     const onSelect = jest.fn();
