@@ -4,6 +4,18 @@ import { expectMeasuring } from './util';
 import { render } from '@testing-library/react';
 
 describe('Mentions.Open', () => {
+  it('anchors the open menu at the last matching prefix', () => {
+    const { container } = render(
+      <UnstableContext.Provider value={{ open: true }}>
+        <Mentions defaultValue="@cat #" prefix={['@', '#']} />
+      </UnstableContext.Provider>,
+    );
+
+    expect(
+      container.querySelector('.rc-mentions-measure span'),
+    ).toHaveTextContent('#');
+  });
+
   it('force open', () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 

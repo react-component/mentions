@@ -224,12 +224,9 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
       ]
     >(() => {
       if (open) {
-        for (let i = 0; i < mergedPrefix.length; i += 1) {
-          const curPrefix = mergedPrefix[i];
-          const index = mergedValue.lastIndexOf(curPrefix);
-          if (index >= 0) {
-            return [true, '', curPrefix, index];
-          }
+        const match = getLastMeasureIndex(mergedValue, mergedPrefix);
+        if (match.location >= 0) {
+          return [true, '', match.prefix, match.location];
         }
       }
 
