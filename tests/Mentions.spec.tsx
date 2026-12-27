@@ -177,6 +177,25 @@ describe('Mentions', () => {
       expect(container.querySelector('textarea').value).toBe('@light ');
     });
 
+    it('selects the first match after filtering out a disabled option', () => {
+      const { container } = renderMentions({
+        options: [
+          { value: 'light', label: 'Light', disabled: true },
+          { value: 'bamboo', label: 'Bamboo' },
+          { value: 'cat', label: 'Cat' },
+        ],
+      });
+
+      simulateInput(container, '@');
+      simulateInput(container, '@a');
+      expectMatchOptions(['Bamboo', 'Cat']);
+      fireEvent.keyDown(container.querySelector('textarea'), {
+        which: KeyCode.ENTER,
+        keyCode: KeyCode.ENTER,
+      });
+      expect(container.querySelector('textarea').value).toBe('@bamboo ');
+    });
+
     it('should keep text when all options disabled', () => {
       const { container } = renderMentions({
         options: [
