@@ -331,12 +331,13 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
       nextMeasureText: string,
       nextMeasurePrefix: string,
       nextMeasureLocation: number,
+      nextOptions: DataDrivenOptionProps[],
     ) => {
       setMeasuring(true);
       setMeasureText(nextMeasureText);
       setMeasurePrefix(nextMeasurePrefix);
       setMeasureLocation(nextMeasureLocation);
-      setActiveIndex(getEnabledActiveIndex(0));
+      setActiveIndex(nextOptions.findIndex(option => !option.disabled));
     };
 
     const stopMeasure = (callback?: VoidFunction) => {
@@ -503,7 +504,7 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
           measureIndex + nextMeasurePrefix.length,
         );
         const validateMeasure: boolean = validateSearch(nextMeasureText, split);
-        const matchOption = !!getOptions(nextMeasureText).length;
+        const nextOptions = getOptions(nextMeasureText);
 
         if (validateMeasure) {
           // adding AltGraph also fort azert keyboard
@@ -513,9 +514,14 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
             which === KeyCode.ALT ||
             key === 'AltGraph' ||
             mergedMeasuring ||
-            (nextMeasureText !== mergedMeasureText && matchOption)
+            (nextMeasureText !== mergedMeasureText && nextOptions.length > 0)
           ) {
-            startMeasure(nextMeasureText, nextMeasurePrefix, measureIndex);
+            startMeasure(
+              nextMeasureText,
+              nextMeasurePrefix,
+              measureIndex,
+              open ? mergedOptions : nextOptions,
+            );
           }
         } else if (mergedMeasuring) {
           // Stop if measureText is invalidate
