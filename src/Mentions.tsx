@@ -520,7 +520,7 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
               nextMeasureText,
               nextMeasurePrefix,
               measureIndex,
-              nextOptions,
+              open ? mergedOptions : nextOptions,
             );
           }
         } else if (mergedMeasuring) {
