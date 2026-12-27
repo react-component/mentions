@@ -28,6 +28,33 @@ describe('Full Process', () => {
     );
   }
 
+  it('leaves cancelled navigation and selection to the consumer', () => {
+    const onSelect = jest.fn();
+    const { container } = createMentions({
+      onSelect,
+      onKeyDown: event => {
+        if (event.shiftKey) {
+          event.preventDefault();
+        }
+      },
+    });
+    const textarea = container.querySelector('textarea');
+    simulateInput(container, '@');
+
+    [KeyCode.DOWN, KeyCode.ENTER, KeyCode.ESC].forEach(which => {
+      fireEvent.keyDown(textarea, { which, keyCode: which, shiftKey: true });
+    });
+    expect(onSelect).not.toHaveBeenCalled();
+    expectMatchOptions(['Bamboo', 'Light', 'Cat']);
+
+    fireEvent.keyDown(textarea, {
+      which: KeyCode.ENTER,
+      keyCode: KeyCode.ENTER,
+    });
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect.mock.calls[0][0].value).toBe('bamboo');
+  });
+
   it('Keyboard selection', () => {
     const onChange = jest.fn();
     const onSelect = jest.fn();
