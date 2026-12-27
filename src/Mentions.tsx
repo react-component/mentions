@@ -387,6 +387,9 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
       const { which } = event;
 
       onKeyDown?.(event);
+      if (event.defaultPrevented) {
+        return;
+      }
 
       // Skip if not measuring
       if (!mergedMeasuring) {
