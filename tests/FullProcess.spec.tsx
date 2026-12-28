@@ -67,6 +67,62 @@ describe('Full Process', () => {
     expect(onKeyUp).toHaveBeenCalled();
   });
 
+  it('opens suggestions when the last character of a multi-character prefix is typed', () => {
+    const onSearch = jest.fn();
+    const onSelect = jest.fn();
+    const { container } = createMentions({
+      prefix: ['@', '::'],
+      onSearch,
+      onSelect,
+    });
+
+    simulateInput(container, ':');
+    expectMeasuring(container, false);
+    expect(onSearch).not.toHaveBeenCalled();
+
+    simulateInput(container, '::');
+    expectMeasuring(container);
+    expectMatchOptions(['Bamboo', 'Light', 'Cat']);
+    expect(onSearch).toHaveBeenLastCalledWith('', '::');
+
+    simulateInput(container, '', {
+      which: KeyCode.ENTER,
+      keyCode: KeyCode.ENTER,
+    });
+    expect(container.querySelector('textarea').value).toBe('::bamboo ');
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ value: 'bamboo' }),
+      '::',
+    );
+  });
+
+  it('opens an empty multi-character prefix query for remote options', () => {
+    const onSearch = jest.fn();
+    const { container, rerender } = render(
+      <Mentions
+        prefix="::"
+        filterOption={false}
+        options={[]}
+        onSearch={onSearch}
+      />,
+    );
+
+    simulateInput(container, ':');
+    simulateInput(container, '::');
+    expectMeasuring(container);
+    expect(onSearch).toHaveBeenLastCalledWith('', '::');
+
+    rerender(
+      <Mentions
+        prefix="::"
+        filterOption={false}
+        options={[{ value: 'cat', label: 'Cat' }]}
+        onSearch={onSearch}
+      />,
+    );
+    expectMatchOptions(['Cat']);
+  });
+
   it('keeps the active mention when typing an email address', () => {
     const onSearch = jest.fn();
     const onChange = jest.fn();
