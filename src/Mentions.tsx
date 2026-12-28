@@ -509,6 +509,9 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
           // adding AltGraph also fort azert keyboard
           if (
             key === nextMeasurePrefix ||
+            (nextMeasureText === '' &&
+              key.length === 1 &&
+              nextMeasurePrefix.endsWith(key)) ||
             key === 'Shift' ||
             which === KeyCode.ALT ||
             key === 'AltGraph' ||
