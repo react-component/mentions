@@ -236,7 +236,9 @@ describe('Full Process', () => {
     ['@o', 'rg::namespace', '::', 'org::name', '@org::name::namespace'],
     ['@o', 'rg::team::tail', '::', 'org::name', '@org::name::team::tail'],
     ['@o', 'rg::tail', '::', 'org:', '@org:::tail'],
-    ['@o', 'rg:::tail', '::', 'org:', '@org::::tail'],
+    ['@o', 'rg:::tail', '::', 'org:', '@org:::tail'],
+    ['@org', '::::tail', '::', 'org:', '@org::::tail'],
+    ['@o', 'rg | | tail', ' | ', 'org |', '@org | | tail'],
     ['@An', 'N Lee tail', ' ', 'Ann Lee', '@Ann Lee tail'],
     ['@or', 'G:next', '', 'org:name', '@org:nameext'],
   ])(

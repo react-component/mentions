@@ -98,7 +98,6 @@ export function replaceWithMeasure(text: string, measureConfig: MeasureConfig) {
   const reuseOption =
     split.length > 1 &&
     after.startsWith(split, matched) &&
-    remaining.startsWith(split, matched) &&
     (after.length === remaining.length ||
       after.startsWith(split, remaining.length)) &&
     getMatchLength(text.slice(queryStart), targetText) === targetText.length;
