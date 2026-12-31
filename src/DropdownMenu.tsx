@@ -27,6 +27,7 @@ function DropdownMenu(props: DropdownMenuProps) {
   const { prefixCls, options, opened } = props;
   const activeOption = options[activeIndex] || {};
   const menuRef = useRef<MenuRef>(null);
+  const pendingHoverKey = useRef<string | null>(null);
 
   // Monitor the changes in ActiveIndex and scroll to the visible area if there are any changes
   useEffect(() => {
@@ -65,9 +66,28 @@ function DropdownMenu(props: DropdownMenuProps) {
             disabled={disabled}
             className={className}
             style={style}
-            onMouseEnter={() => {
-              if (!disabled) {
+            onMouseEnter={({ domEvent }) => {
+              if (disabled) {
+                return;
+              }
+
+              // Scrolling the textarea can move the menu under a stationary pointer.
+              if (domEvent.nativeEvent.relatedTarget != null) {
+                pendingHoverKey.current = key ?? null;
+              } else {
+                pendingHoverKey.current = null;
                 setActiveIndex(index);
+              }
+            }}
+            onMouseMove={() => {
+              if (!disabled && pendingHoverKey.current === key) {
+                pendingHoverKey.current = null;
+                setActiveIndex(index);
+              }
+            }}
+            onMouseLeave={() => {
+              if (pendingHoverKey.current === key) {
+                pendingHoverKey.current = null;
               }
             }}
           >

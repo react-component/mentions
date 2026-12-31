@@ -347,6 +347,73 @@ describe('Mentions', () => {
   });
 
   describe('accessibility', () => {
+    const activeClass = 'rc-mentions-dropdown-menu-item-active';
+
+    it('waits for movement from the textarea and only activates once per entry', () => {
+      const { container, getAllByRole } = renderMentions();
+      simulateInput(container, '@');
+      const textarea = container.querySelector('textarea');
+      const [bamboo, light, cat] = getAllByRole('menuitem');
+
+      fireEvent.scroll(textarea, { target: { scrollTop: 48 } });
+      fireEvent.mouseOut(textarea, { relatedTarget: light });
+      expect(bamboo).toHaveClass(activeClass);
+
+      fireEvent.mouseMove(light);
+      expect(light).toHaveClass(activeClass);
+      fireEvent.keyDown(textarea, {
+        which: KeyCode.DOWN,
+        keyCode: KeyCode.DOWN,
+      });
+      expect(cat).toHaveClass(activeClass);
+      fireEvent.mouseMove(light);
+      expect(cat).toHaveClass(activeClass);
+    });
+
+    it('keeps the active option as menu padding and items scroll under the pointer', () => {
+      const { container, getByRole, getAllByRole } = renderMentions();
+      simulateInput(container, '@');
+      const menu = getByRole('menu');
+      const [bamboo, light, cat] = getAllByRole('menuitem');
+
+      fireEvent.mouseOut(bamboo, { relatedTarget: light });
+      expect(bamboo).toHaveClass(activeClass);
+      fireEvent.mouseOut(light, { relatedTarget: menu });
+      fireEvent.mouseMove(light);
+      expect(bamboo).toHaveClass(activeClass);
+
+      fireEvent.mouseOut(menu, { relatedTarget: cat });
+      expect(bamboo).toHaveClass(activeClass);
+      fireEvent.mouseMove(cat);
+      expect(cat).toHaveClass(activeClass);
+
+      fireEvent.mouseOut(cat, { relatedTarget: light });
+      expect(cat).toHaveClass(activeClass);
+      fireEvent.mouseMove(light);
+      expect(light).toHaveClass(activeClass);
+    });
+
+    it('does not activate a disabled option on entry or movement', () => {
+      const { container, getAllByRole } = renderMentions({
+        options: [
+          { value: 'bamboo', label: 'Bamboo' },
+          { value: 'light', label: 'Light', disabled: true },
+          { value: 'cat', label: 'Cat' },
+        ],
+      });
+      simulateInput(container, '@');
+      const textarea = container.querySelector('textarea');
+      const [, light, cat] = getAllByRole('menuitem');
+      fireEvent.keyDown(textarea, {
+        which: KeyCode.DOWN,
+        keyCode: KeyCode.DOWN,
+      });
+      fireEvent.mouseOut(textarea, { relatedTarget: light });
+      expect(cat).toHaveClass(activeClass);
+      fireEvent.mouseMove(light);
+      expect(cat).toHaveClass(activeClass);
+    });
+
     it('hover', () => {
       const { container, baseElement } = renderMentions();
       simulateInput(container, '@');
@@ -430,15 +497,36 @@ describe('Mentions', () => {
     expect(container.firstChild).toHaveClass('rc-mentions-disabled');
   });
 
-  it('onPopupScroll should work', () => {
+  it('syncs the measure on textarea scroll and keeps popup scroll separate', () => {
+    const onScroll = jest.fn();
     const onPopupScroll = jest.fn();
-    const { container, baseElement } = renderMentions({ onPopupScroll });
+    const { container, baseElement } = renderMentions({
+      onScroll,
+      onPopupScroll,
+    });
+    const textarea = container.querySelector('textarea');
+    fireEvent.scroll(textarea);
+    expect(onScroll).toHaveBeenCalledTimes(1);
+
     simulateInput(container, '@');
     act(() => {
       jest.runAllTimers();
     });
+    const measure = container.querySelector('.rc-mentions-measure');
+    fireEvent.scroll(textarea, { target: { scrollTop: 48 } });
+    expect(measure.scrollTop).toBe(48);
+    expect(onScroll).toHaveBeenCalledTimes(2);
+    expect(onScroll.mock.calls[1][0].target).toBe(textarea);
+    expect(onPopupScroll).not.toHaveBeenCalled();
+    expect(measure.querySelector('span')).toHaveStyle({
+      position: 'sticky',
+      top: '0px',
+      bottom: '0px',
+    });
+
     fireEvent.scroll(baseElement.querySelector('.rc-mentions-dropdown-menu'));
-    expect(onPopupScroll).toHaveBeenCalled();
+    expect(onPopupScroll).toHaveBeenCalledTimes(1);
+    expect(onScroll).toHaveBeenCalledTimes(2);
   });
 
   it('should generate different menu IDs between component instances', () => {

@@ -6,6 +6,7 @@ import type {
   TextAreaProps,
   TextAreaRef,
 } from '@rc-component/input';
+import type { TriggerRef } from '@rc-component/trigger';
 import {
   isReactRenderable,
   KeyCode,
@@ -13,6 +14,7 @@ import {
   useControlledState,
   useAllowClear,
   useId,
+  useLayoutEffect,
 } from '@rc-component/util';
 import React, {
   forwardRef,
@@ -143,6 +145,7 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
 
       onFocus,
       onBlur,
+      onScroll,
 
       // Dropdown
       transitionName,
@@ -173,6 +176,7 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
     const containerRef = useRef<HTMLDivElement>(null);
     const textareaRef = useRef<TextAreaRef>(null);
     const measureRef = useRef<HTMLDivElement>(null);
+    const triggerRef = useRef<TriggerRef>(null);
 
     const getTextArea = () => textareaRef.current?.resizableTextArea?.textArea;
 
@@ -202,13 +206,6 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
 
     // =============================== Open ===============================
     const { open } = useContext(UnstableContext);
-
-    useEffect(() => {
-      // Sync measure div top with textarea for rc-trigger usage
-      if (measuring && measureRef.current) {
-        measureRef.current.scrollTop = getTextArea().scrollTop;
-      }
-    }, [measuring]);
 
     const [
       mergedMeasuring,
@@ -324,6 +321,27 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
     ]);
 
     // ============================= Measure ==============================
+    const syncMeasure = () => {
+      const textarea = getTextArea();
+      const measure = measureRef.current;
+      if (textarea && measure) {
+        measure.scrollTop = textarea.scrollTop;
+        // Text can wrap and move the prefix without changing scrollTop.
+        triggerRef.current?.forceAlign();
+      }
+    };
+
+    useLayoutEffect(() => {
+      if (mergedMeasuring) {
+        syncMeasure();
+      }
+    }, [
+      mergedMeasuring,
+      mergedValue,
+      mergedMeasureLocation,
+      mergedMeasurePrefix,
+    ]);
+
     // Mark that we will reset input selection to target position when user select option
     const onSelectionEffect = useEffectState();
 
@@ -570,6 +588,13 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
     };
 
     // ============================== Scroll ===============================
+    const onInternalScroll: React.UIEventHandler<
+      HTMLTextAreaElement
+    > = event => {
+      syncMeasure();
+      onScroll?.(event);
+    };
+
     const onInternalPopupScroll: React.UIEventHandler<
       HTMLDivElement
     > = event => {
@@ -615,6 +640,7 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
           onPressEnter={onInternalPressEnter}
           onFocus={onInternalFocus}
           onBlur={onInternalBlur}
+          onScroll={onInternalScroll}
         />
         {mergedMeasuring && (
           <div ref={measureRef} className={`${prefixCls}-measure`}>
@@ -631,6 +657,7 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
               }}
             >
               <KeywordTrigger
+                triggerRef={triggerRef}
                 prefixCls={prefixCls}
                 transitionName={transitionName}
                 placement={placement}
@@ -642,7 +669,9 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
                 popupStyle={styles?.popup}
                 popupRender={popupRender}
               >
-                <span>{mergedMeasurePrefix}</span>
+                <span style={{ position: 'sticky', top: 0, bottom: 0 }}>
+                  {mergedMeasurePrefix}
+                </span>
               </KeywordTrigger>
             </MentionsContext.Provider>
             {mergedValue.slice(
