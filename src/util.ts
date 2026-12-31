@@ -47,10 +47,10 @@ function lower(char: string | undefined): string {
   return (char || '').toLowerCase();
 }
 
-function reduceText(text: string, targetText: string, split: string) {
+function getMatchLength(text: string, targetText: string, split = '') {
   const firstChar = text[0];
   if (!firstChar || firstChar === split) {
-    return text;
+    return 0;
   }
 
   // Reuse matching text without consuming a multi-character split.
@@ -59,11 +59,11 @@ function reduceText(text: string, targetText: string, split: string) {
       (split.length > 1 && text.startsWith(split, i)) ||
       lower(text[i]) !== lower(targetText[i])
     ) {
-      return text.slice(i);
+      return i;
     }
   }
 
-  return text.slice(targetText.length);
+  return targetText.length;
 }
 
 /**
@@ -89,11 +89,20 @@ export function replaceWithMeasure(text: string, measureConfig: MeasureConfig) {
   }
 
   // Cut duplicate string with current targetText
-  let restText = reduceText(
-    text.slice(selectionStart),
-    targetText.slice(selectionStart - measureLocation - prefix.length),
-    split,
-  );
+  const queryStart = measureLocation + prefix.length;
+  const after = text.slice(selectionStart);
+  const remaining = targetText.slice(selectionStart - queryStart);
+  const matched = getMatchLength(after, remaining, split);
+
+  // Cross a split only if the entire option, including the query, matches.
+  const reuseOption =
+    split.length > 1 &&
+    after.startsWith(split, matched) &&
+    remaining.startsWith(split, matched) &&
+    (after.length === remaining.length ||
+      after.startsWith(split, remaining.length)) &&
+    getMatchLength(text.slice(queryStart), targetText) === targetText.length;
+  let restText = after.slice(reuseOption ? remaining.length : matched);
   if (restText.slice(0, split.length) === split) {
     restText = restText.slice(split.length);
   }

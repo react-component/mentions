@@ -227,6 +227,16 @@ describe('Full Process', () => {
     ['@org', '::tail', '::', 'org:name', '@org:name::tail'],
     ['@or', 'g::tail', '::', 'org:name', '@org:name::tail'],
     ['@org', ':next', '::', 'org:name', '@org:name::ext'],
+    ['@o', 'rg::name', '::', 'org::name', '@org::name::'],
+    ['@org', '::name::tail', '::', 'org::name', '@org::name::tail'],
+    ['@or', 'G::NAME::tail', '::', 'org::name', '@org::name::tail'],
+    ['@O', 'rİ::NAME::tail', '::', 'orİ::name', '@orİ::name::tail'],
+    ['@Ann', ' | Lee | tail', ' | ', 'Ann | Lee', '@Ann | Lee | tail'],
+    ['@nam', '::name::tail', '::', 'org::name', '@org::name::name::tail'],
+    ['@o', 'rg::namespace', '::', 'org::name', '@org::name::namespace'],
+    ['@o', 'rg::team::tail', '::', 'org::name', '@org::name::team::tail'],
+    ['@o', 'rg::tail', '::', 'org:', '@org:::tail'],
+    ['@o', 'rg:::tail', '::', 'org:', '@org::::tail'],
     ['@An', 'N Lee tail', ' ', 'Ann Lee', '@Ann Lee tail'],
     ['@or', 'G:next', '', 'org:name', '@org:nameext'],
   ])(
@@ -253,6 +263,9 @@ describe('Full Process', () => {
       });
 
       expect(onChange).toHaveBeenLastCalledWith(expected);
+      const caret = expected.indexOf(value) + value.length + split.length;
+      expect(textarea.selectionStart).toBe(caret);
+      expect(textarea.selectionEnd).toBe(caret);
     },
   );
 
