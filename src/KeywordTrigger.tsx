@@ -1,4 +1,4 @@
-import Trigger from '@rc-component/trigger';
+import Trigger, { type TriggerRef } from '@rc-component/trigger';
 import type { FC } from 'react';
 import * as React from 'react';
 import { useMemo } from 'react';
@@ -41,6 +41,7 @@ const BUILT_IN_PLACEMENTS = {
 };
 
 interface KeywordTriggerProps {
+  triggerRef?: React.Ref<TriggerRef>;
   loading?: boolean;
   options: DataDrivenOptionProps[];
   prefixCls?: string;
@@ -57,6 +58,7 @@ interface KeywordTriggerProps {
 
 const KeywordTrigger: FC<KeywordTriggerProps> = props => {
   const {
+    triggerRef,
     prefixCls,
     options,
     children,
@@ -97,6 +99,7 @@ const KeywordTrigger: FC<KeywordTriggerProps> = props => {
 
   return (
     <Trigger
+      ref={triggerRef}
       prefixCls={dropdownPrefix}
       popupVisible={visible}
       popup={dropdownPopup}
