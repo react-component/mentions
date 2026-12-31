@@ -7,9 +7,11 @@ import type {
   TextAreaRef,
 } from '@rc-component/input';
 import {
+  isReactRenderable,
   KeyCode,
   toArray,
   useControlledState,
+  useAllowClear,
   useId,
 } from '@rc-component/util';
 import React, {
@@ -457,7 +459,7 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
       const { key, which } = event;
       const target = event.target as HTMLTextAreaElement;
       const selectionStartText = getBeforeSelectionText(target);
-      const { location: measureIndex, prefix: nextMeasurePrefix } =
+      const { location: lastIndex, prefix: nextMeasurePrefix } =
         getLastMeasureIndex(selectionStartText, mergedPrefix);
 
       // If the client implements an onKeyUp handler, call it
@@ -472,7 +474,31 @@ const InternalMentions = forwardRef<MentionsRef, InternalMentionsProps>(
         return;
       }
 
-      if (measureIndex !== -1) {
+      if (lastIndex !== -1) {
+        // The second @ in an active email mention belongs to the search text.
+        let measureIndex = lastIndex;
+        if (
+          mergedMeasuring &&
+          mergedMeasurePrefix === '@' &&
+          nextMeasurePrefix === '@' &&
+          selectionStartText[mergedMeasureLocation] === '@' &&
+          lastIndex > mergedMeasureLocation + 1
+        ) {
+          const query = selectionStartText.slice(mergedMeasureLocation + 1);
+          // Pasting can skip the keyup that would switch to another prefix.
+          const localPart = selectionStartText.slice(
+            mergedMeasureLocation + 1,
+            lastIndex,
+          );
+          if (
+            !/\s/.test(query) &&
+            !mergedPrefix.some(prefix => localPart.includes(prefix)) &&
+            defaultValidateSearch(query, split)
+          ) {
+            measureIndex = mergedMeasureLocation;
+          }
+        }
+
         const nextMeasureText = selectionStartText.slice(
           measureIndex + nextMeasurePrefix.length,
         );
@@ -662,7 +688,9 @@ const Mentions = forwardRef<MentionsRef, MentionsProps>(
     },
     ref,
   ) => {
-    const hasSuffix = !!(suffix || allowClear);
+    const clearConfig = useAllowClear(allowClear);
+    const hasSuffix = isReactRenderable(suffix) || !clearConfig.disabled;
+    const suffixNode = isReactRenderable(suffix) ? <>{suffix}</> : suffix;
 
     // =============================== Ref ================================
     const holderRef = useRef<HolderRef>(null);
@@ -693,7 +721,7 @@ const Mentions = forwardRef<MentionsRef, MentionsProps>(
 
     return (
       <BaseInput
-        suffix={suffix}
+        suffix={suffixNode}
         prefixCls={prefixCls}
         value={mergedValue}
         allowClear={allowClear}

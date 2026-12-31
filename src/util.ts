@@ -53,19 +53,17 @@ function reduceText(text: string, targetText: string, split: string) {
     return text;
   }
 
-  // Reuse rest text as it can
-  let restText = text;
-  const targetTextLen = targetText.length;
-  for (let i = 0; i < targetTextLen; i += 1) {
-    if (lower(restText[i]) !== lower(targetText[i])) {
-      restText = restText.slice(i);
-      break;
-    } else if (i === targetTextLen - 1) {
-      restText = restText.slice(targetTextLen);
+  // Reuse matching text without consuming a multi-character split.
+  for (let i = 0; i < targetText.length; i += 1) {
+    if (
+      (split.length > 1 && text.startsWith(split, i)) ||
+      lower(text[i]) !== lower(targetText[i])
+    ) {
+      return text.slice(i);
     }
   }
 
-  return restText;
+  return text.slice(targetText.length);
 }
 
 /**
