@@ -47,25 +47,23 @@ function lower(char: string | undefined): string {
   return (char || '').toLowerCase();
 }
 
-function reduceText(text: string, targetText: string, split: string) {
+function getMatchLength(text: string, targetText: string, split = '') {
   const firstChar = text[0];
   if (!firstChar || firstChar === split) {
-    return text;
+    return 0;
   }
 
-  // Reuse rest text as it can
-  let restText = text;
-  const targetTextLen = targetText.length;
-  for (let i = 0; i < targetTextLen; i += 1) {
-    if (lower(restText[i]) !== lower(targetText[i])) {
-      restText = restText.slice(i);
-      break;
-    } else if (i === targetTextLen - 1) {
-      restText = restText.slice(targetTextLen);
+  // Reuse matching text without consuming a multi-character split.
+  for (let i = 0; i < targetText.length; i += 1) {
+    if (
+      (split.length > 1 && text.startsWith(split, i)) ||
+      lower(text[i]) !== lower(targetText[i])
+    ) {
+      return i;
     }
   }
 
-  return restText;
+  return targetText.length;
 }
 
 /**
@@ -80,7 +78,7 @@ export function replaceWithMeasure(text: string, measureConfig: MeasureConfig) {
 
   // Before text will append one space if have other text
   let beforeMeasureText = text.slice(0, measureLocation);
-  if (beforeMeasureText[beforeMeasureText.length - split.length] === split) {
+  if (split && beforeMeasureText.endsWith(split)) {
     beforeMeasureText = beforeMeasureText.slice(
       0,
       beforeMeasureText.length - split.length,
@@ -91,11 +89,19 @@ export function replaceWithMeasure(text: string, measureConfig: MeasureConfig) {
   }
 
   // Cut duplicate string with current targetText
-  let restText = reduceText(
-    text.slice(selectionStart),
-    targetText.slice(selectionStart - measureLocation - prefix.length),
-    split,
-  );
+  const queryStart = measureLocation + prefix.length;
+  const after = text.slice(selectionStart);
+  const remaining = targetText.slice(selectionStart - queryStart);
+  const matched = getMatchLength(after, remaining, split);
+
+  // Cross a split only if the entire option, including the query, matches.
+  const reuseOption =
+    split.length > 1 &&
+    after.startsWith(split, matched) &&
+    (after.length === remaining.length ||
+      after.startsWith(split, remaining.length)) &&
+    getMatchLength(text.slice(queryStart), targetText) === targetText.length;
+  let restText = after.slice(reuseOption ? remaining.length : matched);
   if (restText.slice(0, split.length) === split) {
     restText = restText.slice(split.length);
   }

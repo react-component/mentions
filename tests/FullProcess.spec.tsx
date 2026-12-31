@@ -208,6 +208,69 @@ describe('Full Process', () => {
     expect(onChange).toHaveBeenCalledWith('1 @bamboo 2');
   });
 
+  it('does not duplicate a multi-character split before a mention', () => {
+    const onChange = jest.fn();
+    const { container } = createMentions({ onChange, split: '::' });
+
+    simulateInput(container, 'hello::@b');
+    fireEvent.keyDown(container.querySelector('textarea'), {
+      keyCode: KeyCode.ENTER,
+      which: KeyCode.ENTER,
+    });
+
+    expect(onChange).toHaveBeenLastCalledWith('hello::@bamboo::');
+  });
+
+  it.each([
+    ['hello | @Ann', ' | tail', ' | ', 'Ann Lee', 'hello | @Ann Lee | tail'],
+    ['hello | @An', 'n | tail', ' | ', 'Ann Lee', 'hello | @Ann Lee | tail'],
+    ['@org', '::tail', '::', 'org:name', '@org:name::tail'],
+    ['@or', 'g::tail', '::', 'org:name', '@org:name::tail'],
+    ['@org', ':next', '::', 'org:name', '@org:name::ext'],
+    ['@o', 'rg::name', '::', 'org::name', '@org::name::'],
+    ['@org', '::name::tail', '::', 'org::name', '@org::name::tail'],
+    ['@or', 'G::NAME::tail', '::', 'org::name', '@org::name::tail'],
+    ['@O', 'rİ::NAME::tail', '::', 'orİ::name', '@orİ::name::tail'],
+    ['@Ann', ' | Lee | tail', ' | ', 'Ann | Lee', '@Ann | Lee | tail'],
+    ['@nam', '::name::tail', '::', 'org::name', '@org::name::name::tail'],
+    ['@o', 'rg::namespace', '::', 'org::name', '@org::name::namespace'],
+    ['@o', 'rg::team::tail', '::', 'org::name', '@org::name::team::tail'],
+    ['@o', 'rg::tail', '::', 'org:', '@org:::tail'],
+    ['@o', 'rg:::tail', '::', 'org:', '@org:::tail'],
+    ['@org', '::::tail', '::', 'org:', '@org::::tail'],
+    ['@o', 'rg | | tail', ' | ', 'org |', '@org | | tail'],
+    ['@An', 'N Lee tail', ' ', 'Ann Lee', '@Ann Lee tail'],
+    ['@or', 'G:next', '', 'org:name', '@org:nameext'],
+  ])(
+    'reuses text after %s when followed by %s',
+    (before, after, split, value, expected) => {
+      const onChange = jest.fn();
+      const { container } = render(
+        <Mentions
+          defaultValue={before + after}
+          split={split}
+          options={[{ value }]}
+          onChange={onChange}
+        />,
+      );
+      const textarea = container.querySelector('textarea');
+      textarea.setSelectionRange(before.length, before.length);
+      fireEvent.keyUp(textarea, {
+        keyCode: KeyCode.SHIFT,
+        which: KeyCode.SHIFT,
+      });
+      fireEvent.keyDown(textarea, {
+        keyCode: KeyCode.ENTER,
+        which: KeyCode.ENTER,
+      });
+
+      expect(onChange).toHaveBeenLastCalledWith(expected);
+      const caret = expected.indexOf(value) + value.length + split.length;
+      expect(textarea.selectionStart).toBe(caret);
+      expect(textarea.selectionEnd).toBe(caret);
+    },
+  );
+
   it('azerty Keyboards ', () => {
     const onChange = jest.fn();
     const { container } = createMentions({ onChange });
